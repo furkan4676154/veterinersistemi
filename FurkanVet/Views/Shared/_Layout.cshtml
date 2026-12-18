@@ -1,0 +1,164 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isPublicPage = controller == "Home" || controller == "Account";
+    var showSidebar = User.Identity?.IsAuthenticated == true && !isPublicPage;
+    string ActiveClass(string c, string? a = null) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase) &&
+        (a is null || string.Equals(action, a, StringComparison.OrdinalIgnoreCase))
+            ? "active"
+            : "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FurkanVet</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-md vc-navbar">
+            <div class="container-fluid px-3 px-md-4">
+                <a class="vc-brand" asp-controller="Home" asp-action="Index">Furkan<span>Vet</span></a>
+                <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menü">
+                    <span class="text-light small">Menü</span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto ms-md-3 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link @ActiveClass("Home", "Index")" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @ActiveClass("Home", "Services")" asp-controller="Home" asp-action="Services">Hizmetler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @ActiveClass("Home", "Veterinarians")" asp-controller="Home" asp-action="Veterinarians">Veterinerler</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (User.IsInRole(Roller.Admin))
+                            {
+                                <a class="btn btn-vc-primary btn-sm" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
+                            }
+                            else if (User.IsInRole(Roller.Veteriner))
+                            {
+                                <a class="btn btn-vc-primary btn-sm" asp-controller="VeterinerPanel" asp-action="Index">Veteriner Paneli</a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-vc-primary btn-sm" asp-controller="Member" asp-action="Index">Üye Paneli</a>
+                            }
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-vc-secondary btn-sm">Çıkış Yap</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-vc-secondary btn-sm" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-vc-primary btn-sm" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (showSidebar)
+    {
+        <div class="vc-panel-wrapper">
+            <aside class="vc-sidebar">
+                @if (User.IsInRole(Roller.Admin))
+                {
+                    <div class="vc-sidebar-title">Admin Paneli</div>
+                    <ul class="vc-sidebar-nav">
+                        <li><a class="vc-sidebar-link @ActiveClass("Admin", "Index")" asp-controller="Admin" asp-action="Index">Ana Panel</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Veterinarians")" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Services")" asp-controller="Services" asp-action="Index">Hizmetler</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Pets")" asp-controller="Pets" asp-action="Index">Evcil Hayvanlar</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Vaccines")" asp-controller="Vaccines" asp-action="Index">Aşı Kayıtları</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Appointments")" asp-controller="Appointments" asp-action="Index">Randevular</a></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="vc-sidebar-logout">Çıkış Yap</button>
+                            </form>
+                        </li>
+                    </ul>
+                }
+                else if (User.IsInRole(Roller.Veteriner))
+                {
+                    <div class="vc-sidebar-title">Veteriner Paneli</div>
+                    <ul class="vc-sidebar-nav">
+                        <li><a class="vc-sidebar-link @ActiveClass("VeterinerPanel", "Index")" asp-controller="VeterinerPanel" asp-action="Index">Ana Panel</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Appointments")" asp-controller="Appointments" asp-action="Index">Randevularım</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Vaccines")" asp-controller="Vaccines" asp-action="Index">Aşı Kayıtları</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("VeterinerPanel", "MyAvailability")" asp-controller="VeterinerPanel" asp-action="MyAvailability">Müsaitlik Saatlerim</a></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="vc-sidebar-logout">Çıkış Yap</button>
+                            </form>
+                        </li>
+                    </ul>
+                }
+                else
+                {
+                    <div class="vc-sidebar-title">Üye Paneli</div>
+                    <ul class="vc-sidebar-nav">
+                        <li><a class="vc-sidebar-link @ActiveClass("Member", "Index")" asp-controller="Member" asp-action="Index">Ana Panel</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Pets", "Index")" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Pets", "Create")" asp-controller="Pets" asp-action="Create">Hayvan Ekle</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Appointments", "Create")" asp-controller="Appointments" asp-action="Create">Randevu Al</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Appointments", "Index")" asp-controller="Appointments" asp-action="Index">Randevularım</a></li>
+                        <li><a class="vc-sidebar-link @ActiveClass("Member", "VaccineCalendar")" asp-controller="Member" asp-action="VaccineCalendar">Aşı Takvimim</a></li>
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="vc-sidebar-logout">Çıkış Yap</button>
+                            </form>
+                        </li>
+                    </ul>
+                }
+            </aside>
+            <main class="vc-panel-content">
+                @if (TempData["Success"] is string okMsg)
+                {
+                    <div class="vc-alert vc-alert-success">@okMsg</div>
+                }
+                @if (TempData["Error"] is string errMsg)
+                {
+                    <div class="vc-alert vc-alert-error">@errMsg</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    }
+    else
+    {
+        <main class="vc-main container py-4">
+            @if (TempData["Success"] is string okMsg)
+            {
+                <div class="vc-alert vc-alert-success">@okMsg</div>
+            }
+            @if (TempData["Error"] is string errMsg)
+            {
+                <div class="vc-alert vc-alert-error">@errMsg</div>
+            }
+            @RenderBody()
+        </main>
+    }
+
+    <footer class="vc-footer text-center">
+        <div class="container">
+            &copy; 2026 FurkanVet - Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

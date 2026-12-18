@@ -1,0 +1,65 @@
+@model VeterinerDashboardViewModel
+@{
+    ViewData["Title"] = "Veteriner Ana Panel";
+}
+
+<div class="vc-page-header">
+    <h1>Hoş Geldiniz, @Model.VeterinaryName</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Onay Bekleyen Randevular</div>
+            <p class="vc-stat-value">@Model.PendingCount</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Onaylanmış Randevular</div>
+            <p class="vc-stat-value">@Model.ApprovedCount</p>
+        </div>
+    </div>
+</div>
+
+<div class="vc-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 m-0">Yaklaşan Randevularım</h2>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-vc-secondary btn-sm">Tümünü Gör</a>
+    </div>
+
+    @if (Model.UpcomingAppointments.Count == 0)
+    {
+        <p class="text-muted-vc mb-0">Yaklaşan randevunuz bulunmamaktadır.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="vc-table">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Evcil Hayvan</th>
+                        <th>Hizmet</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.UpcomingAppointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToString("dd.MM.yyyy") @a.StartTime.ToString(@"hh\:mm")</td>
+                            <td>@a.PetName (@a.PetSpecies)</td>
+                            <td>@a.ServiceName</td>
+                            <td><span class="@a.Status.ToBadgeClass()">@a.StatusLabel</span></td>
+                            <td>
+                                <a asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id" class="btn btn-vc-secondary btn-sm">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

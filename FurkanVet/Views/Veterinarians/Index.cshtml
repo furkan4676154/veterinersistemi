@@ -1,0 +1,59 @@
+@model List<VeterinaryDto>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="vc-page-header">
+    <h1>Veteriner Yönetimi</h1>
+    <a asp-action="Create" class="btn btn-vc-primary btn-sm">Yeni Veteriner Ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="vc-card text-muted-vc">Kayıtlı veteriner bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="vc-table">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık</th>
+                    <th>İletişim</th>
+                    <th>Hizmetler</th>
+                    <th>Durum</th>
+                    <th style="width: 245px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.FullName</strong></td>
+                        <td>@item.Specialty</td>
+                        <td class="small text-muted-vc">
+                            <div>@item.Email</div>
+                            <div>@(item.Phone ?? "-")</div>
+                        </td>
+                        <td class="small text-muted-vc">@(item.ServiceNames.Count > 0 ? string.Join(", ", item.ServiceNames) : "-")</td>
+                        <td>
+                            <span class="vc-badge @(item.IsActive ? "vc-badge-approved" : "vc-badge-cancelled")">
+                                @(item.IsActive ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a asp-action="Availability" asp-route-id="@item.Id" class="btn btn-vc-secondary btn-sm">Saatler</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-vc-secondary btn-sm">Düzenle</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" data-confirm="Bu veterineri silmek istediğinize emin misiniz?">
+                                    <button type="submit" class="btn btn-vc-outline-danger btn-sm">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

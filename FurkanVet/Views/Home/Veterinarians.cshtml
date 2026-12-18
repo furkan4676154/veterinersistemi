@@ -1,0 +1,60 @@
+@model List<VeterinaryDto>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="vc-page-header">
+    <h1>Veteriner Hekimler</h1>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-vc-primary btn-sm">Randevu Al</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="vc-card text-muted-vc">Henüz kayıtlı veteriner hekim bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="vc-table">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık Alanı</th>
+                    <th>Verdiği Hizmetler</th>
+                    <th>Çalışma Günleri</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vet in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@vet.FullName</strong>
+                            <div class="small text-muted-vc">@vet.Email</div>
+                        </td>
+                        <td>@vet.Specialty</td>
+                        <td class="text-muted-vc">
+                            @(vet.ServiceNames.Count > 0 ? string.Join(", ", vet.ServiceNames) : "-")
+                        </td>
+                        <td class="small text-muted-vc">
+                            @if (vet.Availabilities.Count == 0)
+                            {
+                                <span>Belirtilmedi</span>
+                            }
+                            else
+                            {
+                                @foreach (var a in vet.Availabilities)
+                                {
+                                    <div>@a.DayName: @a.StartTime.ToString(@"hh\:mm") - @a.EndTime.ToString(@"hh\:mm")</div>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,84 @@
+@model PetFormViewModel
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+}
+
+<div class="vc-page-header">
+    <h1>Evcil Hayvan Bilgilerini Düzenle</h1>
+</div>
+
+<div class="vc-card" style="max-width: 660px;">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+        @if (Model.IsAdmin)
+        {
+            <div class="mb-3">
+                <label asp-for="Form.OwnerId" class="form-label">Hayvan Sahibi</label>
+                <select asp-for="Form.OwnerId" class="form-select">
+                    @foreach (var owner in Model.Owners)
+                    {
+                        <option value="@owner.Id">@owner.DisplayName</option>
+                    }
+                </select>
+            </div>
+        }
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Form.Name" class="form-label">Ad <span class="vc-required">*</span></label>
+                <input asp-for="Form.Name" class="form-control" />
+                <span asp-validation-for="Form.Name"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Species" class="form-label">Tür <span class="vc-required">*</span></label>
+                <input asp-for="Form.Species" class="form-control" />
+                <span asp-validation-for="Form.Species"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Form.Breed" class="form-label">Cins</label>
+                <input asp-for="Form.Breed" class="form-control" />
+                <span asp-validation-for="Form.Breed"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Gender" class="form-label">Cinsiyet</label>
+                <select asp-for="Form.Gender" class="form-select">
+                    <option value="">Seçiniz</option>
+                    <option value="Dişi">Dişi</option>
+                    <option value="Erkek">Erkek</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Form.BirthDate" class="form-label">Doğum Tarihi</label>
+                <input asp-for="Form.BirthDate" type="date" class="form-control" />
+                <span asp-validation-for="Form.BirthDate"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.WeightKg" class="form-label">Ağırlık (kg)</label>
+                <input asp-for="Form.WeightKg" type="number" step="0.1" class="form-control" />
+                <span asp-validation-for="Form.WeightKg"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Form.Notes" class="form-label">Notlar</label>
+            <textarea asp-for="Form.Notes" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Form.Notes"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-vc-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-vc-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

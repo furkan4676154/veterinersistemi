@@ -1,0 +1,75 @@
+@model VeterinaryFormViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Ekle";
+}
+
+<div class="vc-page-header">
+    <h1>Yeni Veteriner Ekle</h1>
+</div>
+
+<div class="vc-card" style="max-width: 680px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Form.FullName" class="form-label">Ad Soyad <span class="vc-required">*</span></label>
+            <input asp-for="Form.FullName" class="form-control" />
+            <span asp-validation-for="Form.FullName"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Form.Specialty" class="form-label">Uzmanlık Alanı <span class="vc-required">*</span></label>
+            <input asp-for="Form.Specialty" class="form-control" />
+            <span asp-validation-for="Form.Specialty"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Form.Email" class="form-label">E-posta <span class="vc-required">*</span></label>
+                <input asp-for="Form.Email" class="form-control" />
+                <span asp-validation-for="Form.Email"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Phone" class="form-label">Telefon</label>
+                <input asp-for="Form.Phone" class="form-control" />
+                <span asp-validation-for="Form.Phone"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Form.Password" class="form-label">Giriş Şifresi (Boş bırakılırsa: Vet123!)</label>
+            <input asp-for="Form.Password" type="password" class="form-control" />
+            <span asp-validation-for="Form.Password"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block">Verdiği Hizmetler</label>
+            <div class="row g-2">
+                @foreach (var svc in Model.AllServices)
+                {
+                    var isChecked = Model.Form.SelectedServiceIds.Contains(svc.Id);
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="Form.SelectedServiceIds" value="@svc.Id" id="svc_@svc.Id" @(isChecked ? "checked" : "") />
+                            <label class="form-check-label" for="svc_@svc.Id">@svc.Name (@svc.DurationMinutes dk)</label>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="Form.IsActive" class="form-check-input" />
+            <label asp-for="Form.IsActive" class="form-check-label">Aktif</label>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-vc-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-vc-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

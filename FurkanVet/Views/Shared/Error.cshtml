@@ -1,0 +1,14 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<div class="vc-home-box">
+    <h1 class="h4 mb-2">Bir Hata Oluştu</h1>
+    <p class="text-muted-vc mb-3">İsteğiniz işlenirken beklenmeyen bir hata oluştu.</p>
+    @if (Model?.ShowRequestId == true)
+    {
+        <p class="small text-muted-vc">İstek Kimliği: <code>@Model.RequestId</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index" class="btn btn-vc-primary">Ana Sayfaya Dön</a>
+</div>

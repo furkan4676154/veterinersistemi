@@ -1,0 +1,130 @@
+@model PetDetailsDto
+@{
+    ViewData["Title"] = $"{Model.Name} - Detay";
+}
+
+<div class="vc-page-header">
+    <h1>@Model.Name (@Model.Species)</h1>
+    <div class="d-flex gap-2">
+        @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+        {
+            <a asp-controller="Vaccines" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-vc-primary btn-sm">Aşı Ekle</a>
+        }
+        @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Uye))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-vc-secondary btn-sm">Düzenle</a>
+            <a asp-action="Index" class="btn btn-vc-secondary btn-sm">Listeye Dön</a>
+        }
+    </div>
+</div>
+
+<div class="vc-card mb-4">
+    <h2 class="h5 mb-3">Genel Bilgiler</h2>
+    <div class="row g-3">
+        <div class="col-md-4"><span class="text-muted-vc">Tür:</span> @Model.Species</div>
+        <div class="col-md-4"><span class="text-muted-vc">Cins:</span> @(Model.Breed ?? "-")</div>
+        <div class="col-md-4"><span class="text-muted-vc">Cinsiyet:</span> @(Model.Gender ?? "-")</div>
+        <div class="col-md-4"><span class="text-muted-vc">Doğum Tarihi:</span> @(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</div>
+        <div class="col-md-4"><span class="text-muted-vc">Ağırlık:</span> @(Model.WeightKg.HasValue ? $"{Model.WeightKg:N1} kg" : "-")</div>
+        <div class="col-md-4"><span class="text-muted-vc">Sahibi:</span> @Model.OwnerName</div>
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <div class="col-12"><span class="text-muted-vc">Notlar:</span> @Model.Notes</div>
+        }
+    </div>
+</div>
+
+<div class="vc-card mb-4">
+    <h2 class="h5 mb-3">Aşı Geçmişi ve Yaklaşan Dozlar</h2>
+    @if (Model.Vaccines.Count == 0)
+    {
+        <p class="text-muted-vc mb-0">Bu hayvan için kayıtlı aşı bilgisi bulunmamaktadır.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="vc-table">
+                <thead>
+                    <tr>
+                        <th>Aşı Adı</th>
+                        <th>Uygulama Tarihi</th>
+                        <th>Sonraki Doz</th>
+                        <th>Veteriner</th>
+                        <th>Durum</th>
+                        <th>Not</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.Vaccines)
+                    {
+                        <tr>
+                            <td>@v.VaccineName</td>
+                            <td>@v.AppliedDate.ToString("dd.MM.yyyy")</td>
+                            <td>@(v.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="text-muted-vc">@(v.VeterinaryName ?? "-")</td>
+                            <td>
+                                <span class="vc-badge @(v.DueStatus == "Gecikmiş" ? "vc-badge-overdue" : v.DueStatus == "Yaklaşıyor" ? "vc-badge-pending" : "vc-badge-approved")">
+                                    @v.DueStatus
+                                </span>
+                            </td>
+                            <td class="text-muted-vc small">@(v.Notes ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="vc-card">
+    <h2 class="h5 mb-3">Randevu ve Muayene Geçmişi</h2>
+    @if (Model.Appointments.Count == 0)
+    {
+        <p class="text-muted-vc mb-0">Henüz randevu kaydı bulunmamaktadır.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="vc-table">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner</th>
+                        <th>Durum</th>
+                        <th>Muayene Notu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td>@a.AppointmentDate.ToString("dd.MM.yyyy") @a.StartTime.ToString(@"hh\:mm")</td>
+                            <td>@a.ServiceName</td>
+                            <td>@a.VeterinaryName</td>
+                            <td><span class="@a.Status.ToBadgeClass()">@a.StatusLabel</span></td>
+                            <td class="small text-muted-vc">
+                                @if (a.ExaminationNote is not null)
+                                {
+                                    <div><strong>Teşhis:</strong> @a.ExaminationNote.Diagnosis</div>
+                                    @if (!string.IsNullOrWhiteSpace(a.ExaminationNote.Treatment))
+                                    {
+                                        <div><strong>Tedavi:</strong> @a.ExaminationNote.Treatment</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(a.ExaminationNote.Prescription))
+                                    {
+                                        <div><strong>Reçete:</strong> @a.ExaminationNote.Prescription</div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>-</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

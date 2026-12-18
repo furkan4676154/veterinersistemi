@@ -1,0 +1,75 @@
+@model AvailabilityManagementViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<div class="vc-page-header">
+    <h1>@Model.Veterinary.FullName - Müsaitlik Saatleri</h1>
+    <a asp-action="Index" class="btn btn-vc-secondary btn-sm">Veteriner Listesi</a>
+</div>
+
+<div class="vc-card mb-4">
+    <h2 class="h5 mb-3">Yeni Müsaitlik Saati Ekle</h2>
+    <form asp-action="AddAvailability" method="post" class="row g-3 align-items-end">
+        <input type="hidden" name="veterinaryId" value="@Model.Veterinary.Id" />
+        <div class="col-md-4">
+            <label asp-for="NewAvailability.DayOfWeek" class="form-label">Gün <span class="vc-required">*</span></label>
+            <select asp-for="NewAvailability.DayOfWeek" class="form-select">
+                @foreach (var day in TarihYardimci.OrderedDays)
+                {
+                    <option value="@day.Day">@day.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="NewAvailability.StartTime" class="form-label">Başlangıç <span class="vc-required">*</span></label>
+            <input asp-for="NewAvailability.StartTime" type="time" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="NewAvailability.EndTime" class="form-label">Bitiş <span class="vc-required">*</span></label>
+            <input asp-for="NewAvailability.EndTime" type="time" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-vc-primary w-100">Ekle</button>
+        </div>
+    </form>
+</div>
+
+<div class="vc-card">
+    <h2 class="h5 mb-3">Kayıtlı Saatler</h2>
+    @if (Model.Availabilities.Count == 0)
+    {
+        <p class="text-muted-vc mb-0">Müsaitlik kaydı bulunmamaktadır.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="vc-table">
+                <thead>
+                    <tr>
+                        <th>Gün</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th style="width: 100px;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Availabilities)
+                    {
+                        <tr>
+                            <td>@item.DayName</td>
+                            <td>@item.StartTime.ToString(@"hh\:mm")</td>
+                            <td>@item.EndTime.ToString(@"hh\:mm")</td>
+                            <td>
+                                <form asp-action="DeleteAvailability" asp-route-id="@item.Id" method="post" data-confirm="Bu müsaitlik kaydını silmek istiyor musunuz?">
+                                    <input type="hidden" name="veterinaryId" value="@Model.Veterinary.Id" />
+                                    <button type="submit" class="btn btn-vc-outline-danger btn-sm">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

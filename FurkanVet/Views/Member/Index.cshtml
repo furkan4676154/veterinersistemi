@@ -1,0 +1,38 @@
+@model MemberDashboardViewModel
+@{
+    ViewData["Title"] = "Üye Ana Panel";
+}
+
+<div class="vc-page-header">
+    <h1>Hoş Geldiniz, @Model.FullName</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Kayıtlı Evcil Hayvanlarım</div>
+            <p class="vc-stat-value">@Model.PetCount</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Aktif Randevularım</div>
+            <p class="vc-stat-value">@Model.ActiveAppointmentCount</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Yaklaşan / Gecikmiş Aşılar</div>
+            <p class="vc-stat-value">@Model.UpcomingVaccineCount</p>
+        </div>
+    </div>
+</div>
+
+<div class="vc-card">
+    <h2 class="h5 mb-3">Hızlı İşlemler</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Pets" asp-action="Create" class="btn btn-vc-primary">Yeni Hayvan Ekle</a>
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-vc-primary">Randevu Al</a>
+        <a asp-controller="Member" asp-action="VaccineCalendar" class="btn btn-vc-secondary">Aşı Takvimim</a>
+    </div>
+</div>

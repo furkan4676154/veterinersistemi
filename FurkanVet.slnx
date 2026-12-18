@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="FurkanVet.Tests/FurkanVet.Tests.csproj" />
+  <Project Path="FurkanVet/FurkanVet.csproj" />
+</Solution>

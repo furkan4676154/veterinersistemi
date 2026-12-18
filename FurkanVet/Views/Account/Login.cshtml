@@ -1,0 +1,46 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="mx-auto" style="max-width: 440px;">
+    <div class="vc-card mt-4">
+        <h1 class="h4 mb-3">Giriş Yap</h1>
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">E-posta <span class="vc-required">*</span></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" placeholder="ornek@furkanvet.com" />
+                <span asp-validation-for="Email"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifre <span class="vc-required">*</span></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label text-muted-vc">Beni Hatırla</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-vc-primary">Giriş Yap</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-vc-secondary">İptal</a>
+            </div>
+        </form>
+
+        <hr class="border-secondary my-3" />
+        <p class="small text-muted-vc mb-0">
+            Hesabınız yok mu? <a asp-action="Register">Kayıt Ol</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

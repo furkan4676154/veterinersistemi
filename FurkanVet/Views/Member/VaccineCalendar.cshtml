@@ -1,0 +1,89 @@
+@model List<VaccineRecordDto>
+@{
+    ViewData["Title"] = "Aşı Takvimim";
+    var alerts = Model.Where(v => v.DueStatus is "Gecikmiş" or "Yaklaşıyor").OrderBy(v => v.NextDueDate).ToList();
+}
+
+<div class="vc-page-header">
+    <h1>Aşı Takvimim</h1>
+    <a asp-controller="Appointments" asp-action="Create" class="btn btn-vc-primary btn-sm">Aşı Randevusu Al</a>
+</div>
+
+@if (alerts.Count > 0)
+{
+    <div class="vc-card mb-4">
+        <h2 class="h5 mb-3">Yaklaşan ve Gecikmiş Aşılar</h2>
+        <div class="table-responsive">
+            <table class="vc-table">
+                <thead>
+                    <tr>
+                        <th>Evcil Hayvan</th>
+                        <th>Aşı Adı</th>
+                        <th>Sonraki Doz Tarihi</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in alerts)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId">@item.PetName</a>
+                                <span class="text-muted-vc small">(@item.PetSpecies)</span>
+                            </td>
+                            <td>@item.VaccineName</td>
+                            <td>@(item.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>
+                                <span class="vc-badge @(item.DueStatus == "Gecikmiş" ? "vc-badge-overdue" : "vc-badge-pending")">
+                                    @item.DueStatus
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="vc-card">
+    <h2 class="h5 mb-3">Tüm Aşı Geçmişi</h2>
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted-vc mb-0">Evcil hayvanlarınıza ait kayıtlı aşı bilgisi bulunmamaktadır.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="vc-table">
+                <thead>
+                    <tr>
+                        <th>Evcil Hayvan</th>
+                        <th>Aşı Adı</th>
+                        <th>Uygulama Tarihi</th>
+                        <th>Sonraki Doz</th>
+                        <th>Veteriner</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId">@item.PetName</a></td>
+                            <td>@item.VaccineName</td>
+                            <td>@item.AppliedDate.ToString("dd.MM.yyyy")</td>
+                            <td>@(item.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td class="text-muted-vc">@(item.VeterinaryName ?? "-")</td>
+                            <td>
+                                <span class="vc-badge @(item.DueStatus == "Gecikmiş" ? "vc-badge-overdue" : item.DueStatus == "Yaklaşıyor" ? "vc-badge-pending" : "vc-badge-approved")">
+                                    @item.DueStatus
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

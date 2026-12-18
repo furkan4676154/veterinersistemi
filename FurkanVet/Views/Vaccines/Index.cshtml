@@ -1,0 +1,60 @@
+@model List<VaccineRecordDto>
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+}
+
+<div class="vc-page-header">
+    <h1>Aşı Kayıtları</h1>
+    <a asp-action="Create" class="btn btn-vc-primary btn-sm">Yeni Aşı Kaydı Ekle</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="vc-card text-muted-vc">Kayıtlı aşı bilgisi bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="vc-table">
+            <thead>
+                <tr>
+                    <th>Evcil Hayvan</th>
+                    <th>Aşı Adı</th>
+                    <th>Uygulama Tarihi</th>
+                    <th>Sonraki Doz</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th style="width: 170px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId">@item.PetName</a>
+                            <div class="small text-muted-vc">@item.OwnerName</div>
+                        </td>
+                        <td>@item.VaccineName</td>
+                        <td>@item.AppliedDate.ToString("dd.MM.yyyy")</td>
+                        <td>@(item.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        <td class="text-muted-vc">@(item.VeterinaryName ?? "-")</td>
+                        <td>
+                            <span class="vc-badge @(item.DueStatus == "Gecikmiş" ? "vc-badge-overdue" : item.DueStatus == "Yaklaşıyor" ? "vc-badge-pending" : "vc-badge-approved")">
+                                @item.DueStatus
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-vc-secondary btn-sm">Düzenle</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" data-confirm="Bu aşı kaydını silmek istediğinize emin misiniz?">
+                                    <button type="submit" class="btn btn-vc-outline-danger btn-sm">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

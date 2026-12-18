@@ -1,0 +1,29 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Ana Panel";
+}
+
+<div class="vc-page-header">
+    <h1>Admin Ana Panel</h1>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Toplam Veteriner Sayısı</div>
+            <p class="vc-stat-value">@Model.TotalVeterinarians</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Toplam Evcil Hayvan Sayısı</div>
+            <p class="vc-stat-value">@Model.TotalPets</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="vc-stat-card">
+            <div class="vc-stat-label">Bekleyen Randevu Sayısı</div>
+            <p class="vc-stat-value">@Model.PendingAppointments</p>
+        </div>
+    </div>
+</div>

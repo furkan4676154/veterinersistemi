@@ -1,0 +1,55 @@
+@model CompleteAppointmentViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<div class="vc-page-header">
+    <h1>Muayene Notu Ekle / Düzenle (#@Model.Appointment.Id)</h1>
+</div>
+
+<div class="vc-card mb-3" style="max-width: 680px;">
+    <div class="small text-muted-vc">
+        <strong>@Model.Appointment.PetName</strong> (@Model.Appointment.PetSpecies) &mdash;
+        @Model.Appointment.ServiceName &mdash;
+        @Model.Appointment.AppointmentDate.ToString("dd.MM.yyyy") @Model.Appointment.StartTime.ToString(@"hh\:mm")
+    </div>
+</div>
+
+<div class="vc-card" style="max-width: 680px;">
+    <form asp-action="Complete" asp-route-id="@Model.Appointment.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Note.Diagnosis" class="form-label">Teşhis <span class="vc-required">*</span></label>
+            <textarea asp-for="Note.Diagnosis" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Note.Diagnosis"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Note.Treatment" class="form-label">Tedavi</label>
+            <textarea asp-for="Note.Treatment" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Note.Treatment"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Note.Prescription" class="form-label">Reçete</label>
+            <textarea asp-for="Note.Prescription" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Note.Prescription"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Note.Notes" class="form-label">Ek Notlar</label>
+            <textarea asp-for="Note.Notes" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Note.Notes"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-vc-primary">Tamamla ve Kaydet</button>
+            <a asp-action="Index" class="btn btn-vc-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,47 @@
+@model List<ServiceDto>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<div class="vc-page-header">
+    <h1>Veteriner Hizmetleri</h1>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-vc-primary btn-sm">Randevu Al</a>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Login" class="btn btn-vc-primary btn-sm">Randevu İçin Giriş Yap</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="vc-card text-muted-vc">Henüz tanımlı hizmet bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="vc-table">
+            <thead>
+                <tr>
+                    <th>Hizmet Adı</th>
+                    <th>Açıklama</th>
+                    <th>Süre</th>
+                    <th>Ücret</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.Name</strong></td>
+                        <td class="text-muted-vc">@(string.IsNullOrWhiteSpace(item.Description) ? "-" : item.Description)</td>
+                        <td>@item.DurationMinutes dk</td>
+                        <td>@item.Price.ToString("N2") TL</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
